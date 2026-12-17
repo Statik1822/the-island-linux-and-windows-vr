@@ -1,0 +1,50 @@
+SPACEGAME ON UBUNTU - COPY AND PASTE COMMANDS (no keyboard needed)
+=================================================================
+
+EASIEST: NO TERMINAL AT ALL
+---------------------------
+1. Open this Ubuntu folder in the Files app.
+2. Right-click "SpaceGame.desktop" -> "Allow Launching".
+3. Double-click "SpaceGame.desktop". A terminal opens and the game server starts.
+   (Cable to the Quest 2? Do the same with "SpaceGame-USB.desktop".)
+
+IF YOU'D RATHER USE THE TERMINAL
+--------------------------------
+You need an Enter key, so turn on the on-screen keyboard first:
+  Settings -> Accessibility -> Typing -> Screen Keyboard -> on
+Open a terminal in this folder: in Files, right-click an empty space in the folder -> "Open in Terminal".
+To paste: right-click in the terminal -> Paste, then press Enter on the on-screen keyboard.
+
+Start the game server (leave this terminal open while you play):
+
+bash start.sh
+
+Quest 2 on a USB cable instead of Wi-Fi (in a second terminal, after the one above):
+
+bash start_usb.sh
+
+Find this computer's address if you missed it (the Quest 2 opens https://THIS-ADDRESS:8443):
+
+hostname -I
+
+Check it's linked to the Windows laptop (look for "Linked to wss://192.168.4.111:8443"):
+
+curl -sk https://localhost:8443/status
+
+Optional extras (ask for your password - type it with the on-screen keyboard):
+
+sudo apt-get install -y python3-opencv
+sudo apt-get install -y adb
+
+If start.sh says "permission denied" (it shouldn't, because "bash" runs it anyway):
+
+chmod +x start.sh start_usb.sh
+
+TYPING FOR THE QUEST 2'S HACK GUN AND HAL
+-----------------------------------------
+Your Ubuntu keyboard is broken, so open the keyboard page on ANY other device on the Wi-Fi
+(your phone, or the Windows laptop in a second browser tab):
+
+  https://THIS-ADDRESS:8443/keys     ("not private" -> Advanced -> Proceed)
+
+Pick the Quest 2 player at the top and type. Enter fires the hack / sends to HAL.

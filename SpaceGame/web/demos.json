@@ -1,0 +1,20 @@
+{
+  "intro": "Showroom - try before you buy. Fictional manufacturers' latest kit, on a range and a test track. Playable while your game updates.",
+  "guns": [
+    { "id": "k7", "maker": "Korvax Armaments", "name": "K-7 Scrapper", "tag": "Built from a wrecked engine pod. Hits like one.",
+      "rate": 1.4, "speed": 70, "spread": 0.012, "damage": 3, "range": 90, "bolt": "#ff5a3a", "size": 0.16,
+      "look": { "body": "#4a4f57", "trim": "#b87333", "barrel": 0.55, "fat": 1.6 } },
+    { "id": "arc9", "maker": "Lumen Dynamics", "name": "Arc-9 Sidearm", "tag": "Nine shots a second, if your nerve holds.",
+      "rate": 9, "speed": 110, "spread": 0.03, "damage": 1, "range": 55, "bolt": "#7fd8ff", "size": 0.06,
+      "look": { "body": "#dfe6ee", "trim": "#2f8fff", "barrel": 0.22, "fat": 0.8 } },
+    { "id": "needle", "maker": "Vantor & Pike", "name": "Long Needle", "tag": "One shot, one ring, from the far end of the range.",
+      "rate": 0.9, "speed": 220, "spread": 0.0015, "damage": 2, "range": 140, "bolt": "#b48aff", "size": 0.05,
+      "look": { "body": "#1d1f26", "trim": "#d4a640", "barrel": 0.9, "fat": 0.9 } }
+  ],
+  "vehicles": [
+    { "id": "skiff", "maker": "Halden-Rye Motors", "name": "Dune Skiff", "tag": "Hover skiff. Fast, light, slides like a bar of soap.",
+      "type": "skiff", "top": 34, "accel": 14, "grip": 1.6, "turn": 1.5, "colour": "#e0782a" },
+    { "id": "mule", "maker": "Brask Heavy Industries", "name": "Mule 6x6", "tag": "Six wheels, no hurry, goes anywhere.",
+      "type": "sixwheel", "top": 19, "accel": 7, "grip": 6, "turn": 1.1, "colour": "#3f8a4a" }
+  ]
+}

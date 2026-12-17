@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpaceGame keyboard</title>
+<style>
+  body { margin: 0; background: #0d1117; color: #e8e4da; font: 18px system-ui, sans-serif; display: flex; flex-direction: column; height: 100vh; }
+  header { padding: 14px 20px; background: #161b22; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  h1 { font-size: 20px; margin: 0; color: #ffb347; }
+  select { font-size: 18px; padding: 6px 10px; background: #0d1117; color: #e8e4da; border: 1px solid #30363d; border-radius: 8px; }
+  #status { margin-left: auto; font-size: 14px; color: #8b949e; }
+  main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 24px; gap: 16px; }
+  #box { font: 600 34px ui-monospace, Consolas, monospace; padding: 22px; border-radius: 14px; border: 2px solid #ffb347; background: #000; color: #9ef7a8; width: 100%; box-sizing: border-box; }
+  p { color: #8b949e; margin: 0; }
+  ul { color: #8b949e; margin: 0; padding-left: 22px; font-size: 16px; }
+  #sent { color: #ffb347; min-height: 1.4em; }
+</style></head><body>
+<header><h1>Hack gun keyboard</h1><label>Typing for <select id="who"><option value="">(first player)</option></select></label><span id="status">connecting…</span></header>
+<main>
+  <p>Leave this page open on the laptop. Whatever you type shows on your hack gun's screen in VR. Press <b>Enter</b> to fire the hack.</p>
+  <input id="box" autocomplete="off" spellcheck="false" placeholder="e.g. make this door unhackable" autofocus>
+  <div id="sent"></div>
+  <ul><li>Point the gun (left hand) at a door, fuel cell, the reactor, the rover or the poo bag, then type.</li>
+      <li>Try: <i>unlock it</i> · <i>make it a bomb with a 5 second fuse</i> · <i>turn it into titanium</i> · <i>overload the reactor</i></li></ul>
+</main>
+<script>
+const box = document.getElementById('box'), who = document.getElementById('who'), st = document.getElementById('status'), sent = document.getElementById('sent');
+let ws;
+function connect() {
+  ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+  ws.onopen = () => { ws.send(JSON.stringify({ t: 'hello', kind: 'keys' })); st.textContent = 'connected'; };
+  ws.onclose = () => { st.textContent = 'reconnecting…'; setTimeout(connect, 1500); };
+  ws.onmessage = e => { const m = JSON.parse(e.data); if (m.t === 'roster') { const cur = who.value; who.innerHTML = '<option value="">(first player)</option>' +
+    m.players.map(p => `<option value="${p.pid}">${p.name.replace(/</g, '&lt;')}</option>`).join(''); who.value = cur; st.textContent = m.players.length + ' in the game'; } };
+}
+const send = enter => { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'typing', to: who.value, text: box.value, enter })); };
+box.addEventListener('input', () => send(false));
+box.addEventListener('keydown', e => { if (e.key === 'Enter' && box.value.trim()) { send(true); sent.textContent = 'Fired: ' + box.value; box.value = ''; send(false); } });
+addEventListener('click', () => box.focus());
+connect();
+</script></body></html>

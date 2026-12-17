@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=SpaceGame (Quest 2 USB cable)
+Comment=Link the Quest 2 over a USB cable
+Icon=applications-games
+Terminal=false
+Exec=bash -c 'cd "$(dirname "$1")"; if command -v gnome-terminal >/dev/null; then gnome-terminal --working-directory="$PWD" -- bash -c "bash start_usb.sh; echo; echo Close this window when done.; read x"; else x-terminal-emulator -e bash -c "bash start_usb.sh; read x"; fi' spacegame %k

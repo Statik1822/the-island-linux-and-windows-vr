@@ -1,0 +1,26 @@
+{
+  "port": 8443,
+  "hub_name": "Windows",
+  "peers": [],
+  "ai": {
+    "mode": "auto",
+    "local_url": "http://127.0.0.1:8081",
+    "api": "anthropic",
+    "api_key": "",
+    "model": "",
+    "base_url": ""
+  },
+  "webcam": {
+    "enabled": true,
+    "index": 0,
+    "width": 320,
+    "height": 240,
+    "fps": 8,
+    "url": "http://192.168.4.25:8080",
+    "crop": "green",
+    "rotate": 270
+  },
+  "ship": "wedge_cargo_frame_v2",
+  "ship_scale": 3.0,
+  "spawn": "A"
+}

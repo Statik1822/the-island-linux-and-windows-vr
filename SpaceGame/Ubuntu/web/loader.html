@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpaceGame · Hangar</title>
+<style>
+  :root { --bg: #05080c; --panel: #0c141c; --line: #1c2a38; --cyan: #7fd8ff; --amber: #ffb347; --green: #9ef7a8; --red: #ff7a6b; --text: #c9d1d9; --dim: #6b7480; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(ellipse at top, #0d1a26 0%, var(--bg) 60%); color: var(--text); font: 17px/1.45 system-ui, sans-serif; min-height: 100vh; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 22px 18px 60px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+  h1 { margin: 0; font: 800 28px/1.1 monospace; letter-spacing: .06em; color: var(--cyan); }
+  h1 small { color: var(--dim); font-weight: 400; font-size: 15px; letter-spacing: 0; }
+  .ver { color: var(--dim); font: 14px monospace; }
+  h2 { font: 700 15px monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--amber); margin: 0 0 10px; }
+  .grid { display: grid; grid-template-columns: 1fr 360px; gap: 18px; margin-top: 18px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .launch { position: sticky; top: 10px; }
+  .bar { height: 12px; background: #0a0f15; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin: 6px 0 4px; }
+  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #2f8fff, var(--cyan)); transition: width .2s; }
+  .row { display: flex; justify-content: space-between; font-size: 14px; color: var(--dim); }
+  button { font: 700 18px system-ui, sans-serif; border-radius: 10px; border: 1px solid #2a3a4a; background: #13202c; color: var(--cyan); padding: 12px 16px; cursor: pointer; }
+  button:hover:not(:disabled) { background: #1a2c3c; }
+  button:disabled { opacity: .45; cursor: default; }
+  #go { width: 100%; font-size: 22px; padding: 18px; margin-top: 14px; background: #123222; color: var(--green); border-color: #2a6a46; }
+  #go:disabled { background: #13202c; color: var(--dim); border-color: #2a3a4a; }
+  .status { font-size: 14px; margin-top: 10px; color: var(--dim); }
+  .status b { color: var(--text); font-weight: 600; }
+  .headline { font: 800 24px/1.2 system-ui, sans-serif; color: #fff; margin: 2px 0 6px; }
+  .intro { color: var(--text); margin: 0 0 14px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .card { background: #08101a; border: 1px solid var(--line); border-radius: 10px; padding: 12px 12px 10px; display: flex; flex-direction: column; gap: 6px; }
+  .card h3 { margin: 0; font: 700 17px system-ui, sans-serif; color: #fff; }
+  .card .on { font: 12px monospace; color: var(--dim); text-transform: uppercase; letter-spacing: .08em; }
+  .card code { font: 15px monospace; color: var(--green); background: #050a0f; padding: 6px 8px; border-radius: 6px; display: block; }
+  .card p { margin: 0; font-size: 15px; color: var(--text); flex: 1; }
+  .card button { font-size: 14px; padding: 7px 10px; align-self: flex-start; }
+  .trainer { margin-top: 18px; }
+  .ask { font: 700 19px system-ui, sans-serif; color: #fff; margin-bottom: 8px; }
+  .tline { display: flex; gap: 8px; flex-wrap: wrap; }
+  select, input { font: 17px monospace; background: #050a0f; color: var(--green); border: 1px solid #2a3a4a; border-radius: 8px; padding: 10px; }
+  input { flex: 1; min-width: 200px; }
+  #result { margin-top: 10px; min-height: 26px; font-size: 16px; }
+  .ok { color: var(--green); } .bad { color: var(--red); }
+  .score { float: right; font: 14px monospace; color: var(--dim); }
+  ul.tips { margin: 0; padding-left: 18px; } ul.tips li { margin: 6px 0; font-size: 15px; }
+  .demo .maker { font: 700 12px monospace; letter-spacing: .1em; color: var(--amber); text-transform: uppercase; }
+  .demo a { text-decoration: none; }
+  .demo .go { display: block; text-align: center; font: 700 16px system-ui, sans-serif; border-radius: 9px; border: 1px solid #2a6a46; background: #123222; color: var(--green); padding: 9px; }
+  .waiting #showroom { border-color: #2a6a46; box-shadow: 0 0 0 2px #2a6a4655; }
+  .pulse { animation: p 1.4s ease-in-out infinite; } @keyframes p { 50% { opacity: .45; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>SPACEGAME <small id="hubname">· hangar</small></h1>
+    <span class="ver" id="ver">version …</span>
+  </header>
+
+  <div class="grid">
+    <main>
+      <section class="panel">
+        <h2 id="month">Hacks of the month</h2>
+        <div class="headline" id="headline"></div>
+        <p class="intro" id="intro"></p>
+        <div class="cards" id="cards"></div>
+      </section>
+
+      <section class="panel trainer" id="showroom">
+        <h2>Showroom · try before you buy <span class="score" id="offline">getting demos ready…</span></h2>
+        <p class="intro" id="showintro"></p>
+        <div class="cards" id="demos"></div>
+      </section>
+
+      <section class="panel trainer">
+        <h2>Hack trainer <span class="score" id="score">0 / 0</span></h2>
+        <div class="ask" id="ask">Loading a challenge…</div>
+        <div class="tline">
+          <select id="ttype" aria-label="Object"></select>
+          <input id="ttext" placeholder="type your hack, Enter to test" autocomplete="off">
+          <button id="ttry">Test</button>
+        </div>
+        <div id="result"></div>
+        <div class="status">Practice only - nothing in the world changes. Uses the same words the hack gun understands without an AI.</div>
+      </section>
+    </main>
+
+    <aside>
+      <div class="panel launch">
+        <h2>Launch</h2>
+        <div class="row"><span>Game</span><span id="gpct">0%</span></div>
+        <div class="bar"><i id="gbar"></i></div>
+        <div class="row"><span>3D engine</span><span id="epct">0%</span></div>
+        <div class="bar"><i id="ebar"></i></div>
+        <div id="upd" class="status"></div>
+        <button id="go" disabled>Loading…</button>
+        <div class="status" id="world"></div>
+      </div>
+      <div class="panel" style="margin-top:18px">
+        <h2>Tips</h2>
+        <ul class="tips" id="tips"></ul>
+      </div>
+    </aside>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ---- download the game in the background (the server lets the browser keep it, so "Launch" is instant)
+let gameDone = false, engineDone = false, updating = false;
+async function warm(url, bar, pct) {
+  try {
+    const r = await fetch(url, { cache: 'no-cache' }), total = +r.headers.get('content-length') || 0;
+    if (!r.body || !total) { await r.arrayBuffer(); $(bar).style.width = '100%'; $(pct).textContent = '100%'; return; }
+    const rd = r.body.getReader(); let got = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; got += value.length;
+      const k = Math.min(100, Math.round(got / total * 100)); $(bar).style.width = k + '%'; $(pct).textContent = k + '%'; }
+  } catch (e) { $(pct).textContent = 'retry…'; await new Promise(r => setTimeout(r, 2000)); return warm(url, bar, pct); }
+}
+function ready() {
+  const b = $('go');
+  if (updating) { b.disabled = true; b.textContent = 'Updating…'; b.classList.add('pulse'); return; }
+  b.classList.remove('pulse');
+  b.disabled = !(gameDone && engineDone); b.textContent = b.disabled ? 'Loading…' : 'Launch ▶';
+}
+warm('/play', 'gbar', 'gpct').then(() => { gameDone = true; ready(); });
+warm('/three.min.js', 'ebar', 'epct').then(() => { engineDone = true; ready(); });
+$('go').onclick = () => { location.href = '/play'; };
+
+// ---- this laptop: version, and whether it's copying an update from the main laptop
+let lastVer = '';
+async function poll() {
+  try {
+    const s = await (await fetch('/update/status', { cache: 'no-store' })).json();
+    $('ver').textContent = 'version ' + s.version + (s.main ? ' · main laptop' : '');
+    $('hubname').textContent = '· ' + s.hub;
+    const was = updating; updating = s.state === 'downloading'; document.body.classList.toggle('waiting', updating);
+    $('upd').innerHTML = updating ? `<b>Updating from the main laptop:</b> ${s.done}/${s.total} files… <a href="#showroom" style="color:var(--green)">try a demo while you wait ↓</a>`
+      : s.changed && s.changed.length && Date.now() / 1000 - s.at < 120 ? `<b>Updated</b> ${s.changed.length} file${s.changed.length > 1 ? 's' : ''} just now.`
+      : s.error ? `<span class="bad">Update check: ${esc(s.error)}</span>` : '';
+    if (lastVer && s.version !== lastVer) { gameDone = false; engineDone = true; warm('/play', 'gbar', 'gpct').then(() => { gameDone = true; ready(); }); }
+    lastVer = s.version;
+    if (was !== updating) ready();
+  } catch (e) { $('upd').innerHTML = '<span class="pulse">Laptop restarting after an update…</span>'; updating = true; ready(); }
+  try {
+    const w = await (await fetch('/status', { cache: 'no-store' })).json();
+    $('world').innerHTML = `<b>${w.players}</b> here · <b>${w.remote}</b> on linked laptops · ${w.peers.length ? 'linked ✓' : 'not linked'} · AI: ${esc(w.ai)}`;
+  } catch (e) {}
+  setTimeout(poll, 2500);
+}
+poll();
+
+// ---- this month's hacks
+let NEWS = null;
+fetch('/news.json', { cache: 'no-cache' }).then(r => r.json()).then(n => {
+  NEWS = n;
+  $('month').textContent = 'Hacks of the month · ' + n.month;
+  $('headline').textContent = n.headline || ''; $('intro').textContent = n.intro || '';
+  $('cards').innerHTML = n.hacks.map((h, i) => `<div class="card"><span class="on">${esc(h.type.replace('_', ' '))}</span><h3>${esc(h.title)}</h3>
+    <code>${esc(h.text)}</code><p>${esc(h.what)}</p><button data-i="${i}">Try it in the trainer</button></div>`).join('');
+  $('cards').querySelectorAll('button').forEach(b => b.onclick = () => { const h = n.hacks[+b.dataset.i]; $('ttype').value = h.type; $('ttext').value = h.text; challenge = null; $('ask').textContent = 'Free practice: ' + h.title; test(); $('ttext').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  $('tips').innerHTML = (n.tips || []).map(t => `<li>${esc(t)}</li>`).join('');
+  const types = [...new Set([...n.trainer.map(t => t.type), ...n.hacks.map(h => h.type)])];
+  $('ttype').innerHTML = types.map(t => `<option value="${t}">${t.replace('_', ' ')}</option>`).join('');
+  next();
+}).catch(() => { $('headline').textContent = 'No news this month.'; });
+
+// ---- showroom: fictional makers' guns and vehicles to try while the game updates
+fetch('/demos.json', { cache: 'no-cache' }).then(r => r.json()).then(d => {
+  $('showintro').textContent = d.intro;
+  const item = (x, kind) => `<div class="card demo"><span class="maker">${esc(x.maker)}</span><h3>${esc(x.name)}</h3><p>${esc(x.tag)}</p>
+    <span class="on">${kind === 'gun' ? 'firing range' : 'test track'}</span><a class="go" href="/demo.html?item=${encodeURIComponent(x.id)}">${kind === 'gun' ? 'Test fire ▶' : 'Test drive ▶'}</a></div>`;
+  $('demos').innerHTML = d.guns.map(g => item(g, 'gun')).join('') + d.vehicles.map(v => item(v, 'vehicle')).join('');
+}).catch(() => { $('showroom').style.display = 'none'; });
+// keep the demos on this device (downloaded while nothing is updating), so they play even while the laptop restarts
+let swReady = false;
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready).then(reg => {
+    navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'demos-ready') { swReady = true; $('offline').textContent = '✓ ready offline'; } });
+    const ask = () => { if (!updating && reg.active) reg.active.postMessage('prefetch'); else setTimeout(ask, 4000); };
+    ask();
+  }).catch(() => { $('offline').textContent = 'needs the laptop'; });
+} else $('offline').textContent = 'needs the laptop';
+
+// ---- hack trainer: the same keyword rules the gun uses with no AI
+let challenge = null, right = 0, tries = 0;
+function next() { if (!NEWS || !NEWS.trainer.length) return; challenge = NEWS.trainer[Math.floor(Math.random() * NEWS.trainer.length)];
+  $('ask').textContent = 'Challenge: ' + challenge.ask; $('ttype').value = challenge.type; $('ttext').value = ''; $('result').textContent = ''; }
+async function test() {
+  const type = $('ttype').value, text = $('ttext').value.trim(); if (!text) return;
+  let r; try { r = await (await fetch(`/try_hack?type=${encodeURIComponent(type)}&text=${encodeURIComponent(text)}`)).json(); } catch (e) { $('result').innerHTML = '<span class="bad">Laptop not answering.</span>'; return; }
+  const ch = r.changes || {};
+  if (!Object.keys(ch).length) { $('result').innerHTML = `<span class="bad">✗ The ${esc(type.replace('_', ' '))} didn't understand that. Try other words.</span>`; if (challenge) tries++; }
+  else {
+    const hit = challenge && type === challenge.type && Object.entries(challenge.want).every(([k, v]) => ch[k] === v);
+    $('result').innerHTML = `<span class="ok">✓ ${esc(r.say || JSON.stringify(ch))}</span> <span style="color:var(--dim)">· costs ${r.cost} energy</span>` + (hit ? ' <b class="ok">- challenge done!</b>' : challenge ? ' <span class="bad">- but that\'s not the challenge.</span>' : '');
+    if (challenge) { tries++; if (hit) { right++; setTimeout(next, 1600); } }
+  }
+  $('score').textContent = right + ' / ' + tries;
+}
+$('ttry').onclick = test;
+$('ttext').addEventListener('keydown', e => { if (e.key === 'Enter') test(); });
+</script>
+</body>
+</html>

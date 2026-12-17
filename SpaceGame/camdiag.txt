@@ -1,0 +1,71 @@
+=== Cameras and imaging devices ===
+
+
+FriendlyName : USB2.0 VGA UVC WebCam
+Class        : Camera
+Status       : OK
+Problem      : CM_PROB_NONE
+InstanceId   : USB\VID_04F2&PID_B483&MI_00\6&44733A3&0&0000
+
+
+
+=== Driver files present ===
+usbvideo.sys present
+usbvideo driver package present
+usbvideo.inf
+File Not Found
+=== Problem devices ===
+
+
+FriendlyName : 
+Class        : 
+Status       : Error
+Problem      : CM_PROB_FAILED_INSTALL
+InstanceId   : ACPI\INT3400\2&DABA3FF&0
+
+FriendlyName : PCI Data Acquisition and Signal Processing Controller
+Class        : 
+Status       : Error
+Problem      : CM_PROB_FAILED_INSTALL
+InstanceId   : PCI\VEN_8086&DEV_0A03&SUBSYS_131D1043&REV_0B\3&11583659&0&20
+
+FriendlyName : SM Bus Controller
+Class        : 
+Status       : Error
+Problem      : CM_PROB_FAILED_INSTALL
+InstanceId   : PCI\VEN_8086&DEV_9C22&SUBSYS_16CD1043&REV_04\3&11583659&0&FB
+
+FriendlyName : Unknown USB Device (Device Descriptor Request Failed)
+Class        : USB
+Status       : Error
+Problem      : CM_PROB_FAILED_POST_START
+InstanceId   : USB\VID_0000&PID_0002\6&3A32F951&0&3
+
+FriendlyName : PCI Data Acquisition and Signal Processing Controller
+Class        : 
+Status       : Error
+Problem      : CM_PROB_FAILED_INSTALL
+InstanceId   : PCI\VEN_8086&DEV_9C24&SUBSYS_16CD1043&REV_04\3&11583659&0&FE
+
+FriendlyName : USB2.0-CRW
+Class        : 
+Status       : Error
+Problem      : CM_PROB_FAILED_INSTALL
+InstanceId   : USB\VID_0BDA&PID_0129\20100201396000000
+
+FriendlyName : 
+Class        : 
+Status       : Error
+Problem      : CM_PROB_FAILED_INSTALL
+InstanceId   : ACPI\INT3402\0
+
+
+
+=== OpenCV camera test ===
+[ WARN:0@4.221] global cap.cpp:477 open VIDEOIO(DSHOW): backend is generally available but can't be used to capture by index
+[ WARN:0@4.277] global cap.cpp:477 open VIDEOIO(DSHOW): backend is generally available but can't be used to capture by index
+[ WARN:0@4.289] global cap.cpp:477 open VIDEOIO(DSHOW): backend is generally available but can't be used to capture by index
+[ WARN:0@4.297] global cap.cpp:477 open VIDEOIO(DSHOW): backend is generally available but can't be used to capture by index
+  Camera 0: 640x480 -> camtest_0.jpg
+
+  Found 1 camera(s): [0]

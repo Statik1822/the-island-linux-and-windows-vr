@@ -1,0 +1,4 @@
+Camera: http://192.168.4.25:8080
+Phone answered: 88107 bytes in 0.6s
+Status: ok | tape found: False
+Saved phone_full.jpg and phone_gun.jpg

@@ -1,0 +1,1150 @@
+{
+ "_about": "What every hackable object radiates: its properties, what they can be set to, and the hack-energy each change costs. The AI may only change what is listed here.",
+ "door": {
+  "describe": "A sliding door.",
+  "props": {
+   "locked": {
+    "type": "bool",
+    "default": false,
+    "cost": 10,
+    "say_true": "Door locked.",
+    "say_false": "Door unlocked."
+   },
+   "hackproof": {
+    "type": "bool",
+    "default": false,
+    "cost": 35,
+    "say_true": "Door firewalled - nobody can hack it now.",
+    "say_false": "Firewall stripped."
+   },
+   "auto": {
+    "type": "bool",
+    "default": true,
+    "cost": 5,
+    "say_true": "Door opens for anyone again.",
+    "say_false": "Door stays shut until unlocked."
+   }
+  },
+  "words": {
+   "unlock": {
+    "locked": false
+   },
+   "open": {
+    "locked": false,
+    "auto": true
+   },
+   "lock": {
+    "locked": true
+   },
+   "seal": {
+    "locked": true,
+    "auto": false
+   },
+   "unhackable": {
+    "hackproof": true
+   },
+   "firewall": {
+    "hackproof": true
+   },
+   "hackproof": {
+    "hackproof": true
+   },
+   "close": {
+    "auto": false
+   }
+  }
+ },
+ "fuel_cell": {
+  "describe": "A glowing fuel cell in the engine room.",
+  "props": {
+   "mode": {
+    "type": "enum",
+    "values": [
+     "fuel",
+     "bomb",
+     "lamp",
+     "shield"
+    ],
+    "default": "fuel",
+    "cost": 25
+   },
+   "fuse": {
+    "type": "number",
+    "min": 2,
+    "max": 30,
+    "default": 8,
+    "cost": 5
+   },
+   "power": {
+    "type": "number",
+    "min": 0.1,
+    "max": 1.0,
+    "default": 0.6,
+    "cost": 10
+   }
+  },
+  "words": {
+   "bomb": {
+    "mode": "bomb"
+   },
+   "explode": {
+    "mode": "bomb",
+    "fuse": 3
+   },
+   "grenade": {
+    "mode": "bomb",
+    "fuse": 4
+   },
+   "lamp": {
+    "mode": "lamp"
+   },
+   "light": {
+    "mode": "lamp"
+   },
+   "torch": {
+    "mode": "lamp"
+   },
+   "shield": {
+    "mode": "shield"
+   },
+   "fuel": {
+    "mode": "fuel"
+   },
+   "safe": {
+    "mode": "fuel"
+   }
+  }
+ },
+ "reactor": {
+  "describe": "The ship's reactor core. Output above 130% is dangerous.",
+  "props": {
+   "output": {
+    "type": "number",
+    "min": 0,
+    "max": 160,
+    "default": 100,
+    "cost": 15
+   },
+   "stable": {
+    "type": "bool",
+    "default": true,
+    "cost": 30
+   }
+  },
+  "words": {
+   "overload": {
+    "output": 150,
+    "stable": false
+   },
+   "boost": {
+    "output": 125
+   },
+   "max": {
+    "output": 140
+   },
+   "shut": {
+    "output": 0
+   },
+   "off": {
+    "output": 0
+   },
+   "calm": {
+    "output": 100,
+    "stable": true
+   },
+   "stabilise": {
+    "stable": true
+   },
+   "stabilize": {
+    "stable": true
+   }
+  }
+ },
+ "engine": {
+  "describe": "A ship engine pod. It can be boosted, slowed, pointed down (hover), back (fly) or forward (reverse), damaged, destroyed and repaired - or re-rigged into a gun turret or a shield projector (role), even a wrecked one salvaged off a broken ship.",
+  "props": {
+   "thrust": {
+    "type": "number",
+    "min": 20,
+    "max": 200,
+    "default": 100,
+    "cost": 20
+   },
+   "health": {
+    "type": "number",
+    "min": 0,
+    "max": 100,
+    "default": 100,
+    "cost": 20
+   },
+   "vector": {
+    "type": "enum",
+    "values": [
+     "auto",
+     "down",
+     "back",
+     "forward"
+    ],
+    "default": "auto",
+    "cost": 10
+   },
+   "role": {
+    "type": "enum",
+    "values": [
+     "engine",
+     "gun",
+     "shield"
+    ],
+    "default": "engine",
+    "cost": 30
+   }
+  },
+  "words": {
+   "boost": {
+    "thrust": 150
+   },
+   "faster": {
+    "thrust": 150
+   },
+   "max": {
+    "thrust": 200
+   },
+   "slow": {
+    "thrust": 50
+   },
+   "normal": {
+    "thrust": 100
+   },
+   "down": {
+    "vector": "down"
+   },
+   "hover": {
+    "vector": "down"
+   },
+   "vertical": {
+    "vector": "down"
+   },
+   "back": {
+    "vector": "back"
+   },
+   "backward": {
+    "vector": "back"
+   },
+   "reverse": {
+    "vector": "forward"
+   },
+   "damage": {
+    "health": 35
+   },
+   "break": {
+    "health": 35
+   },
+   "sabotage": {
+    "health": 20
+   },
+   "destroy": {
+    "health": 0
+   },
+   "wreck": {
+    "health": 0
+   },
+   "blow": {
+    "health": 0
+   },
+   "kill": {
+    "health": 0
+   },
+   "repair": {
+    "health": 100
+   },
+   "fix": {
+    "health": 100
+   },
+   "mend": {
+    "health": 100
+   },
+   "gun": {
+    "role": "gun"
+   },
+   "cannon": {
+    "role": "gun"
+   },
+   "turret": {
+    "role": "gun"
+   },
+   "weapon": {
+    "role": "gun"
+   },
+   "blaster": {
+    "role": "gun"
+   },
+   "shield": {
+    "role": "shield"
+   },
+   "thruster": {
+    "role": "engine"
+   },
+   "engine again": {
+    "role": "engine"
+   },
+   "salvage": {
+    "health": 60
+   }
+  }
+ },
+ "rover": {
+  "describe": "The six-wheeled rover.",
+  "props": {
+   "speed": {
+    "type": "number",
+    "min": 50,
+    "max": 250,
+    "default": 100,
+    "cost": 15
+   },
+   "colour": {
+    "type": "text",
+    "default": "white",
+    "cost": 5
+   }
+  },
+  "words": {
+   "faster": {
+    "speed": 170
+   },
+   "turbo": {
+    "speed": 230
+   },
+   "slow": {
+    "speed": 60
+   },
+   "red": {
+    "colour": "red"
+   },
+   "black": {
+    "colour": "black"
+   },
+   "blue": {
+    "colour": "blue"
+   },
+   "green": {
+    "colour": "green"
+   },
+   "gold": {
+    "colour": "gold"
+   },
+   "pink": {
+    "colour": "pink"
+   }
+  }
+ },
+ "poo_bag": {
+  "describe": "A bag of Pippin's anti-gravity space poo. It can be turned into any material.",
+  "props": {
+   "material": {
+    "type": "text",
+    "default": "poo",
+    "cost": 20
+   }
+  },
+  "words": {
+   "titanium": {
+    "material": "titanium"
+   },
+   "gold": {
+    "material": "gold"
+   },
+   "crystal": {
+    "material": "crystal"
+   },
+   "coral": {
+    "material": "living coral"
+   },
+   "steel": {
+    "material": "steel"
+   },
+   "hull": {
+    "material": "hull plating"
+   },
+   "ice": {
+    "material": "ice"
+   },
+   "obsidian": {
+    "material": "obsidian"
+   },
+   "carbon": {
+    "material": "carbon fibre"
+   },
+   "wood": {
+    "material": "wood"
+   },
+   "chocolate": {
+    "material": "chocolate"
+   },
+   "glass": {
+    "material": "glass"
+   }
+  }
+ },
+ "panel": {
+  "describe": "A hull panel of the player's ship: plating, a window or canopy glass. It can be repaired, made into a wall or a window, smashed, opened up, armoured or re-skinned in any material.",
+  "props": {
+   "kind": {
+    "type": "enum",
+    "values": [
+     "intact",
+     "wall",
+     "window",
+     "broken",
+     "open"
+    ],
+    "default": "intact",
+    "cost": 15
+   },
+   "armour": {
+    "type": "number",
+    "min": 0,
+    "max": 100,
+    "default": 10,
+    "cost": 10
+   },
+   "material": {
+    "type": "text",
+    "default": "",
+    "cost": 10
+   }
+  },
+  "words": {
+   "wall": {
+    "kind": "wall"
+   },
+   "brick": {
+    "kind": "wall"
+   },
+   "plate": {
+    "kind": "wall"
+   },
+   "seal": {
+    "kind": "wall"
+   },
+   "solid": {
+    "kind": "wall"
+   },
+   "window": {
+    "kind": "window"
+   },
+   "glass": {
+    "kind": "window"
+   },
+   "transparent": {
+    "kind": "window"
+   },
+   "smash": {
+    "kind": "broken"
+   },
+   "break": {
+    "kind": "broken"
+   },
+   "crack": {
+    "kind": "broken"
+   },
+   "shatter": {
+    "kind": "broken"
+   },
+   "hole": {
+    "kind": "open"
+   },
+   "remove": {
+    "kind": "open"
+   },
+   "vanish": {
+    "kind": "open"
+   },
+   "armour": {
+    "armour": 80
+   },
+   "armor": {
+    "armour": 80
+   },
+   "reinforce": {
+    "armour": 80
+   },
+   "toughen": {
+    "armour": 60
+   },
+   "gold": {
+    "material": "gold"
+   },
+   "titanium": {
+    "material": "titanium"
+   },
+   "crystal": {
+    "material": "crystal"
+   },
+   "wood": {
+    "material": "wood"
+   },
+   "obsidian": {
+    "material": "obsidian"
+   },
+   "repair": {
+    "kind": "intact"
+   },
+   "fix": {
+    "kind": "intact"
+   },
+   "mend": {
+    "kind": "intact"
+   },
+   "restore": {
+    "kind": "intact"
+   }
+  }
+ },
+ "pipe": {
+  "describe": "A copper fuel pipe running from the reactor to an engine. Cut it and that engine dies; over-pressure it and it bursts.",
+  "props": {
+   "flow": {
+    "type": "bool",
+    "default": true,
+    "cost": 15,
+    "say_true": "Fuel flowing.",
+    "say_false": "Pipe shut - that engine is starved."
+   },
+   "leaking": {
+    "type": "bool",
+    "default": false,
+    "cost": 10,
+    "say_true": "Pipe leaking!",
+    "say_false": "Leak sealed."
+   },
+   "pressure": {
+    "type": "number",
+    "min": 0,
+    "max": 200,
+    "default": 100,
+    "cost": 20
+   }
+  },
+  "words": {
+   "cut": {
+    "flow": false
+   },
+   "sever": {
+    "flow": false
+   },
+   "block": {
+    "flow": false
+   },
+   "shut": {
+    "flow": false
+   },
+   "close": {
+    "flow": false
+   },
+   "repair": {
+    "flow": true,
+    "leaking": false,
+    "pressure": 100
+   },
+   "fix": {
+    "flow": true,
+    "leaking": false,
+    "pressure": 100
+   },
+   "open": {
+    "flow": true
+   },
+   "seal": {
+    "leaking": false
+   },
+   "leak": {
+    "leaking": true
+   },
+   "puncture": {
+    "leaking": true
+   },
+   "vent": {
+    "leaking": true
+   },
+   "overload": {
+    "pressure": 180
+   },
+   "burst": {
+    "pressure": 190
+   },
+   "boost": {
+    "pressure": 140
+   },
+   "normal": {
+    "pressure": 100
+   }
+  }
+ },
+ "ramp": {
+  "describe": "The cargo ramp at the back of the Wedge. On automatic it lowers itself whenever a person or a vehicle comes near; hack it to manual to hold it up or down.",
+  "props": {
+   "lowered": {
+    "type": "bool",
+    "default": true,
+    "cost": 5,
+    "say_true": "Ramp lowering.",
+    "say_false": "Ramp raised and sealed."
+   },
+   "locked": {
+    "type": "bool",
+    "default": false,
+    "cost": 15,
+    "say_true": "Ramp locked.",
+    "say_false": "Ramp unlocked."
+   },
+   "hackproof": {
+    "type": "bool",
+    "default": false,
+    "cost": 35,
+    "say_true": "Ramp firewalled.",
+    "say_false": "Firewall stripped."
+   },
+   "auto": {
+    "type": "bool",
+    "default": true,
+    "cost": 10,
+    "say_true": "Ramp on automatic - it opens for anyone near.",
+    "say_false": "Ramp on manual."
+   }
+  },
+  "words": {
+   "lower": {
+    "lowered": true,
+    "auto": false
+   },
+   "open": {
+    "lowered": true,
+    "auto": false
+   },
+   "down": {
+    "lowered": true,
+    "auto": false
+   },
+   "raise": {
+    "lowered": false,
+    "auto": false
+   },
+   "close": {
+    "lowered": false,
+    "auto": false
+   },
+   "up": {
+    "lowered": false,
+    "auto": false
+   },
+   "lock": {
+    "locked": true
+   },
+   "unlock": {
+    "locked": false
+   },
+   "unhackable": {
+    "hackproof": true
+   },
+   "firewall": {
+    "hackproof": true
+   },
+   "auto": {
+    "auto": true
+   },
+   "automatic": {
+    "auto": true
+   },
+   "sensor": {
+    "auto": true
+   },
+   "manual": {
+    "auto": false
+   }
+  }
+ },
+ "terminal": {
+  "describe": "A wall terminal wired to a set of ship systems. Locking it shuts everyone out until it is hacked open again.",
+  "props": {
+   "locked": {
+    "type": "bool",
+    "default": false,
+    "cost": 15,
+    "say_true": "Terminal locked - ACCESS DENIED for everyone.",
+    "say_false": "Terminal unlocked."
+   },
+   "hackproof": {
+    "type": "bool",
+    "default": false,
+    "cost": 35,
+    "say_true": "Terminal firewalled - nobody can hack it now.",
+    "say_false": "Firewall stripped."
+   }
+  },
+  "words": {
+   "unlock": {
+    "locked": false
+   },
+   "open": {
+    "locked": false
+   },
+   "lock": {
+    "locked": true
+   },
+   "shut down": {
+    "locked": true
+   },
+   "unhackable": {
+    "hackproof": true
+   },
+   "firewall": {
+    "hackproof": true
+   },
+   "hackproof": {
+    "hackproof": true
+   }
+  }
+ },
+ "shield": {
+  "describe": "A ship's energy shield generator.",
+  "props": {
+   "up": {
+    "type": "bool",
+    "default": true,
+    "cost": 20,
+    "say_true": "Shields up.",
+    "say_false": "Shields DOWN."
+   },
+   "strength": {
+    "type": "number",
+    "min": 0,
+    "max": 100,
+    "default": 100,
+    "cost": 15
+   },
+   "hackproof": {
+    "type": "bool",
+    "default": false,
+    "cost": 35,
+    "say_true": "Shield generator firewalled.",
+    "say_false": "Firewall stripped."
+   }
+  },
+  "words": {
+   "lower": {
+    "up": false
+   },
+   "drop": {
+    "up": false
+   },
+   "down": {
+    "up": false
+   },
+   "off": {
+    "up": false
+   },
+   "disable": {
+    "up": false
+   },
+   "raise": {
+    "up": true
+   },
+   "up": {
+    "up": true
+   },
+   "on": {
+    "up": true
+   },
+   "restore": {
+    "up": true,
+    "strength": 100
+   },
+   "unhackable": {
+    "hackproof": true
+   },
+   "firewall": {
+    "hackproof": true
+   }
+  }
+ },
+ "weapon": {
+  "describe": "A ship's gun turret.",
+  "props": {
+   "online": {
+    "type": "bool",
+    "default": true,
+    "cost": 20,
+    "say_true": "Gun back online.",
+    "say_false": "Gun OFFLINE."
+   },
+   "safety": {
+    "type": "bool",
+    "default": false,
+    "cost": 10,
+    "say_true": "Safety on - it won't fire.",
+    "say_false": "Safety off."
+   },
+   "damage": {
+    "type": "number",
+    "min": 0,
+    "max": 200,
+    "default": 100,
+    "cost": 15
+   },
+   "friendly_fire": {
+    "type": "bool",
+    "default": false,
+    "cost": 25,
+    "say_true": "Targeting scrambled - it fires at its own side!",
+    "say_false": "Targeting fixed."
+   },
+   "hackproof": {
+    "type": "bool",
+    "default": false,
+    "cost": 35,
+    "say_true": "Gun firewalled.",
+    "say_false": "Firewall stripped."
+   }
+  },
+  "words": {
+   "offline": {
+    "online": false
+   },
+   "disable": {
+    "online": false
+   },
+   "jam": {
+    "online": false
+   },
+   "off": {
+    "online": false
+   },
+   "online": {
+    "online": true
+   },
+   "enable": {
+    "online": true
+   },
+   "repair": {
+    "online": true,
+    "damage": 100
+   },
+   "safety": {
+    "safety": true
+   },
+   "scramble": {
+    "friendly_fire": true
+   },
+   "own side": {
+    "friendly_fire": true
+   },
+   "unhackable": {
+    "hackproof": true
+   },
+   "firewall": {
+    "hackproof": true
+   }
+  }
+ },
+ "motor": {
+  "describe": "The rover's engine under the bonnet. Power sets how hard it pulls, health how well it runs (0 = wrecked).",
+  "props": {
+   "power": {
+    "type": "number",
+    "min": 20,
+    "max": 200,
+    "default": 100,
+    "cost": 20
+   },
+   "health": {
+    "type": "number",
+    "min": 0,
+    "max": 100,
+    "default": 100,
+    "cost": 20
+   }
+  },
+  "words": {
+   "boost": {
+    "power": 150
+   },
+   "faster": {
+    "power": 150
+   },
+   "turbo": {
+    "power": 180
+   },
+   "max": {
+    "power": 200
+   },
+   "slow": {
+    "power": 50
+   },
+   "weak": {
+    "power": 50
+   },
+   "normal": {
+    "power": 100
+   },
+   "sabotage": {
+    "health": 20
+   },
+   "damage": {
+    "health": 35
+   },
+   "break": {
+    "health": 35
+   },
+   "destroy": {
+    "health": 0
+   },
+   "wreck": {
+    "health": 0
+   },
+   "kill": {
+    "health": 0
+   },
+   "repair": {
+    "health": 100
+   },
+   "fix": {
+    "health": 100
+   },
+   "mend": {
+    "health": 100
+   }
+  }
+ },
+ "suspension": {
+  "describe": "One corner of the rover's suspension: a coil spring and damper. Stiffness, ride height (lift, cm) and whether it's snapped.",
+  "props": {
+   "stiffness": {
+    "type": "number",
+    "min": 20,
+    "max": 200,
+    "default": 100,
+    "cost": 10
+   },
+   "lift": {
+    "type": "number",
+    "min": -15,
+    "max": 60,
+    "default": 0,
+    "cost": 10
+   },
+   "broken": {
+    "type": "bool",
+    "default": false,
+    "cost": 15,
+    "say_true": "Spring snapped - that corner's sagging.",
+    "say_false": "Suspension repaired."
+   }
+  },
+  "words": {
+   "stiff": {
+    "stiffness": 170
+   },
+   "firm": {
+    "stiffness": 150
+   },
+   "hard": {
+    "stiffness": 170
+   },
+   "soft": {
+    "stiffness": 45
+   },
+   "bouncy": {
+    "stiffness": 35
+   },
+   "floaty": {
+    "stiffness": 30
+   },
+   "raise": {
+    "lift": 40
+   },
+   "lift": {
+    "lift": 40
+   },
+   "monster": {
+    "lift": 60
+   },
+   "lower": {
+    "lift": -12
+   },
+   "slam": {
+    "lift": -15
+   },
+   "snap": {
+    "broken": true
+   },
+   "break": {
+    "broken": true
+   },
+   "repair": {
+    "broken": false,
+    "stiffness": 100,
+    "lift": 0
+   },
+   "fix": {
+    "broken": false,
+    "stiffness": 100,
+    "lift": 0
+   }
+  }
+ },
+ "tyre": {
+  "describe": "A rover tyre. Grip (100 = normal road tyre) and whether it's flat.",
+  "props": {
+   "grip": {
+    "type": "number",
+    "min": 20,
+    "max": 200,
+    "default": 100,
+    "cost": 10
+   },
+   "flat": {
+    "type": "bool",
+    "default": false,
+    "cost": 10,
+    "say_true": "Tyre punctured.",
+    "say_false": "Tyre re-inflated."
+   }
+  },
+  "words": {
+   "flat": {
+    "flat": true
+   },
+   "puncture": {
+    "flat": true
+   },
+   "pop": {
+    "flat": true
+   },
+   "burst": {
+    "flat": true
+   },
+   "inflate": {
+    "flat": false
+   },
+   "repair": {
+    "flat": false,
+    "grip": 100
+   },
+   "fix": {
+    "flat": false,
+    "grip": 100
+   },
+   "ice": {
+    "grip": 30
+   },
+   "oil": {
+    "grip": 35
+   },
+   "slick": {
+    "grip": 40
+   },
+   "slippery": {
+    "grip": 35
+   },
+   "grip": {
+    "grip": 170
+   },
+   "offroad": {
+    "grip": 170
+   },
+   "sticky": {
+    "grip": 190
+   }
+  }
+ },
+ "scanner": {
+  "describe": "The rover's scanner mast and passenger-side radar screen: shows animals, players and ships around you.",
+  "props": {
+   "on": {
+    "type": "bool",
+    "default": true,
+    "cost": 5,
+    "say_true": "Scanner on.",
+    "say_false": "Scanner off."
+   },
+   "range": {
+    "type": "number",
+    "min": 50,
+    "max": 1000,
+    "default": 300,
+    "cost": 10
+   },
+   "mode": {
+    "type": "enum",
+    "values": [
+     "all",
+     "animals",
+     "players"
+    ],
+    "default": "all",
+    "cost": 5
+   },
+   "jammed": {
+    "type": "bool",
+    "default": false,
+    "cost": 15,
+    "say_true": "Scanner jammed - static.",
+    "say_false": "Scanner clear."
+   }
+  },
+  "words": {
+   "off": {
+    "on": false
+   },
+   "disable": {
+    "on": false
+   },
+   "enable": {
+    "on": true
+   },
+   "jam": {
+    "jammed": true
+   },
+   "scramble": {
+    "jammed": true
+   },
+   "unjam": {
+    "jammed": false,
+    "on": true
+   },
+   "repair": {
+    "jammed": false,
+    "on": true
+   },
+   "fix": {
+    "jammed": false,
+    "on": true
+   },
+   "long": {
+    "range": 800
+   },
+   "extend": {
+    "range": 800
+   },
+   "boost": {
+    "range": 800
+   },
+   "animals": {
+    "mode": "animals"
+   },
+   "wildlife": {
+    "mode": "animals"
+   },
+   "players": {
+    "mode": "players"
+   },
+   "ships": {
+    "mode": "players"
+   },
+   "everything": {
+    "mode": "all"
+   }
+  }
+ }
+}

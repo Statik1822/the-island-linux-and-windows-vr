@@ -1,0 +1,169 @@
+{
+  "month": "December 2026",
+  "headline": "Salvage season - and a new rover",
+  "intro": "The rover's been rebuilt on a proper frame: every cover, window, spring, tyre, engine and power cell can be hacked, it has its own HAL screen and a scanner, and it finally drives like a car. Engines can be ripped into guns and shields, and every ship computer now expects to be hacked.",
+  "hacks": [
+    {
+      "title": "Pop a tyre",
+      "type": "tyre",
+      "text": "pop the tyre",
+      "what": "Point at someone's rover wheel. It goes flat, the rover pulls to that side and loses its grip."
+    },
+    {
+      "title": "Monster truck",
+      "type": "suspension",
+      "text": "monster truck lift",
+      "what": "Jack one corner (or all four) up 60 cm. Soft springs: \"make it bouncy\"."
+    },
+    {
+      "title": "Turbo",
+      "type": "motor",
+      "text": "turbo the engine",
+      "what": "The rover's engine at 180%. Hit a crest fast enough and you'll fly - land too hard and the engine takes the damage."
+    },
+    {
+      "title": "Jam their scanner",
+      "type": "scanner",
+      "text": "jam the scanner",
+      "what": "Their radar fills with static. \"unjam it\" to fix yours."
+    },
+    {
+      "title": "Scrap gun",
+      "type": "engine",
+      "text": "salvage this wreck into a gun",
+      "what": "Turns a wrecked engine pod into a working gun turret at 60% health. Then ask HAL to \"fire at\" anything within 400 m."
+    },
+    {
+      "title": "Pod shield",
+      "type": "engine",
+      "text": "make it a shield",
+      "what": "An engine becomes a shield projector and wraps the ship in a bubble. Each hit costs it a quarter of its strength."
+    },
+    {
+      "title": "Friendly fire",
+      "type": "weapon",
+      "text": "scramble its targeting",
+      "what": "Point at someone else's gun: next time they fire, it shoots their own ship."
+    },
+    {
+      "title": "Drop their shields",
+      "type": "shield",
+      "text": "drop their shields",
+      "what": "Shield generator down. Their HAL will be shouting about it."
+    },
+    {
+      "title": "Lift lockdown",
+      "type": "door",
+      "text": "lock the lift",
+      "what": "From HAL or the hack gun: nobody rides between the hangar and the bridge until it's unlocked."
+    },
+    {
+      "title": "HAL lockout",
+      "type": "terminal",
+      "text": "lock this terminal",
+      "what": "Shoot a HAL screen with the hack gun and it says ACCESS DENIED to everyone until someone hacks it back."
+    }
+  ],
+  "tips": [
+    "In the rover: press T (or B menu -> Use terminal) to talk to its HAL screen. Try \"status\" and \"scan\".",
+    "In VR, grab the steering wheel rim with a grip button and turn it with your hand.",
+    "Say \"call me Dave\" to HAL so your friends' messages reach you.",
+    "\"message nearby ships hello\" talks to anyone within 1.5 km.",
+    "Make anything unhackable with \"make it unhackable\" - it costs 35 energy.",
+    "The rover is shared now: if someone else is driving, you'll have to wait.",
+    "Hands the wrong way round in the headset? B menu -> Turn hands 90\u00b0."
+  ],
+  "trainer": [
+    {
+      "ask": "Make the fuel cell into a bomb",
+      "type": "fuel_cell",
+      "want": {
+        "mode": "bomb"
+      }
+    },
+    {
+      "ask": "Unlock the airlock door",
+      "type": "door",
+      "want": {
+        "locked": false
+      }
+    },
+    {
+      "ask": "Turn the engine into a gun",
+      "type": "engine",
+      "want": {
+        "role": "gun"
+      }
+    },
+    {
+      "ask": "Repair a smashed window",
+      "type": "panel",
+      "want": {
+        "kind": "intact"
+      }
+    },
+    {
+      "ask": "Make the wall into a window",
+      "type": "panel",
+      "want": {
+        "kind": "window"
+      }
+    },
+    {
+      "ask": "Overload the reactor",
+      "type": "reactor",
+      "want": {
+        "stable": false
+      }
+    },
+    {
+      "ask": "Take the enemy gun offline",
+      "type": "weapon",
+      "want": {
+        "online": false
+      }
+    },
+    {
+      "ask": "Raise the cargo ramp",
+      "type": "ramp",
+      "want": {
+        "lowered": false
+      }
+    },
+    {
+      "ask": "Firewall the door so nobody can hack it",
+      "type": "door",
+      "want": {
+        "hackproof": true
+      }
+    },
+    {
+      "ask": "Boost the engine",
+      "type": "engine",
+      "want": {
+        "thrust": 150
+      }
+    },
+    {
+      "ask": "Give the rover a flat tyre",
+      "type": "tyre",
+      "want": {
+        "flat": true
+      }
+    },
+    {
+      "ask": "Snap a suspension spring",
+      "type": "suspension",
+      "want": {
+        "broken": true
+      }
+    },
+    {
+      "ask": "Turn the rover's scanner off",
+      "type": "scanner",
+      "want": {
+        "on": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpaceGame · Showroom demo</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #05080c; font: 16px/1.4 system-ui, sans-serif; color: #c9d1d9; }
+  canvas { display: block; }
+  .hud { position: fixed; left: 12px; top: 12px; background: rgba(5, 8, 12, .78); border: 1px solid #1c2a38; border-radius: 10px; padding: 10px 14px; max-width: 360px; }
+  .hud b { color: #fff; } .maker { color: #ffb347; font: 700 12px monospace; letter-spacing: .1em; text-transform: uppercase; }
+  .name { font: 800 22px system-ui, sans-serif; color: #fff; } .tag { color: #9aa3ad; font-size: 14px; margin-bottom: 6px; }
+  #stats { font: 15px monospace; color: #9ef7a8; white-space: pre; }
+  .bar { position: fixed; right: 12px; top: 12px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  button { font: 700 16px system-ui, sans-serif; border-radius: 9px; border: 1px solid #2a3a4a; background: #13202c; color: #7fd8ff; padding: 10px 14px; cursor: pointer; }
+  #vr { background: #123222; color: #9ef7a8; border-color: #2a6a46; }
+  #upd { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); background: rgba(5, 8, 12, .85); border: 1px solid #1c2a38; border-radius: 10px; padding: 8px 14px; font-size: 15px; }
+  #upd.ready { border-color: #2a6a46; color: #9ef7a8; cursor: pointer; }
+  .help { color: #6b7480; font-size: 13px; margin-top: 6px; }
+  #xh { position: fixed; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px; border: 2px solid #ffb347; border-radius: 50%; pointer-events: none; display: none; }
+</style>
+</head>
+<body>
+<div class="hud"><div class="maker" id="maker"></div><div class="name" id="name">Loading…</div><div class="tag" id="tag"></div><div id="stats"></div><div class="help" id="help"></div></div>
+<div class="bar"><button id="vr">Try it in VR</button><button id="back">Back to hangar</button></div>
+<div id="xh"></div>
+<div id="upd">Checking the laptop…</div>
+<script src="three.min.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const ITEM = new URLSearchParams(location.search).get('item');
+const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(innerWidth, innerHeight);
+renderer.xr.enabled = true; document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0d1a26); scene.fog = new THREE.Fog(0x0d1a26, 60, 260);
+const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, .05, 600);
+const rig = new THREE.Group(); rig.add(camera); scene.add(rig);
+scene.add(new THREE.HemisphereLight(0xdfe9f5, 0x3a3f38, .9)); const sun = new THREE.DirectionalLight(0xfff0dd, .8); sun.position.set(30, 60, 20); scene.add(sun);
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+const inVR = () => renderer.xr.isPresenting;
+const keys = {}; addEventListener('keydown', e => keys[e.code] = true); addEventListener('keyup', e => keys[e.code] = false);
+let yaw = 0, pitch = 0, dragging = false;
+renderer.domElement.addEventListener('mousedown', e => { dragging = true; if (MODE === 'gun' && e.button === 0) fireHeld = true; });
+addEventListener('mouseup', () => { dragging = false; fireHeld = false; });
+addEventListener('mousemove', e => { if (!dragging && document.pointerLockElement !== renderer.domElement) return; yaw -= e.movementX * .003; pitch = Math.max(-1.2, Math.min(1.2, pitch - e.movementY * .003)); });
+renderer.domElement.addEventListener('dblclick', () => renderer.domElement.requestPointerLock && renderer.domElement.requestPointerLock());
+let fireHeld = false; addEventListener('keydown', e => { if (e.code === 'Space') fireHeld = true; }); addEventListener('keyup', e => { if (e.code === 'Space') fireHeld = false; });
+
+// ---- VR: enter, controllers, buttons
+$('vr').onclick = async () => {
+  if (!navigator.xr) { $('vr').textContent = 'No VR here'; return; }
+  try { const s = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor'] }); renderer.xr.setReferenceSpaceType('local-floor'); await renderer.xr.setSession(s); }
+  catch (e) { $('vr').textContent = 'VR unavailable'; }
+};
+$('back').onclick = () => { location.href = '/'; };
+const ctrl = [renderer.xr.getController(0), renderer.xr.getController(1)]; ctrl.forEach(c => rig.add(c));
+const pads = { left: null, right: null }, hands = { left: null, right: null };
+ctrl.forEach(c => { c.addEventListener('connected', e => { c.userData.side = e.data.handedness; hands[e.data.handedness] = c; }); });
+function readPads() {
+  const s = renderer.xr.getSession(); pads.left = pads.right = null; if (!s) return;
+  for (const src of s.inputSources) if (src.gamepad) pads[src.handedness] = src.gamepad;
+}
+const btn = (side, i) => !!(pads[side] && pads[side].buttons[i] && pads[side].buttons[i].pressed);
+const val = (side, i) => (pads[side] && pads[side].buttons[i] ? pads[side].buttons[i].value : 0);
+const axis = (side, i) => { const a = pads[side] && pads[side].axes; if (!a) return 0; const v = a.length > 2 ? a[i + 2] : a[i]; return Math.abs(v) > .12 ? v : 0; };
+
+// ---- a canvas sign that hangs in the world (readable in the headset)
+function board(w, h, px = 512) {
+  const c = document.createElement('canvas'); c.width = px; c.height = Math.round(px * h / w); const t = new THREE.CanvasTexture(c);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, fog: false })); m.userData = { c, t }; return m;
+}
+function drawBoard(b, lines) {
+  const { c, t } = b.userData, g = c.getContext('2d'); g.fillStyle = '#05080c'; g.fillRect(0, 0, c.width, c.height);
+  let y = 0; for (const [txt, size, col] of lines) { y += size * 1.25; g.fillStyle = col || '#c9d1d9'; g.font = `700 ${size}px system-ui, sans-serif`; g.fillText(txt, 18, y); } t.needsUpdate = true;
+}
+
+// ---- the laptop: show update progress, and say when the game is ready again
+let verAtStart = null;
+async function pollUpdate() {
+  const u = $('upd');
+  try {
+    const s = await (await fetch('/update/status', { cache: 'no-store' })).json();
+    if (!verAtStart) verAtStart = s.version;
+    if (s.state === 'downloading') { u.className = ''; u.textContent = `Updating the game: ${s.done}/${s.total} files… keep playing`; }
+    else if (s.version !== verAtStart || (s.changed && s.changed.length && Date.now() / 1000 - s.at < 600)) { u.className = 'ready'; u.textContent = '✓ Game updated - click to go back to the hangar and launch'; u.onclick = () => location.href = '/'; }
+    else { u.className = ''; u.textContent = 'Game is up to date · demo mode'; }
+  } catch (e) { u.className = ''; u.textContent = 'The laptop is restarting after an update - keep playing, this demo is on your device'; }
+  setTimeout(pollUpdate, 3000);
+}
+
+// ---- shared bits
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.MeshLambertMaterial({ color: 0x3a4a3c })); ground.rotation.x = -Math.PI / 2; scene.add(ground);
+const grid = new THREE.GridHelper(600, 120, 0x557055, 0x4a5f4c); grid.position.y = .01; scene.add(grid);
+let MODE = 'gun', ITEMD = null, tick = () => {};
+
+fetch('demos.json').then(r => r.json()).then(D => {
+  const all = [...D.guns.map(g => ({ ...g, kind: 'gun' })), ...D.vehicles.map(v => ({ ...v, kind: 'vehicle' }))];
+  ITEMD = all.find(x => x.id === ITEM) || all[0]; MODE = ITEMD.kind;
+  $('maker').textContent = ITEMD.maker; $('name').textContent = ITEMD.name; $('tag').textContent = ITEMD.tag; document.title = ITEMD.name + ' · demo';
+  if (MODE === 'gun') range(ITEMD); else drive(ITEMD);
+  pollUpdate();
+}).catch(() => { $('name').textContent = 'Demo files missing'; });
+
+// =============================================================== FIRING RANGE
+function range(G) {
+  $('help').textContent = 'Screen: drag (or double-click) to aim, click or Space to fire. VR: right trigger fires.';
+  $('xh').style.display = 'block';
+  rig.position.set(0, 0, 0); camera.position.set(0, 1.6, 0);
+  // lanes, bench, backstop
+  const lane = new THREE.MeshLambertMaterial({ color: 0x2a3138 }), line = new THREE.MeshBasicMaterial({ color: 0xffb347 });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 150), lane); floor.rotation.x = -Math.PI / 2; floor.position.set(0, .02, -75); scene.add(floor);
+  for (let x = -12; x <= 12; x += 6) { const l = new THREE.Mesh(new THREE.BoxGeometry(.08, .04, 150), line); l.position.set(x, .04, -75); scene.add(l); }
+  for (const d of [10, 25, 50, 100]) { const m = new THREE.Mesh(new THREE.BoxGeometry(24, .03, .12), line); m.position.set(0, .04, -d); scene.add(m);
+    const s = board(2, .5, 256); drawBoard(s, [[d + ' m', 80, '#ffb347']]); s.position.set(-13.5, 1, -d); s.rotation.y = .6; scene.add(s); }
+  const bench = new THREE.Mesh(new THREE.BoxGeometry(6, .9, .7), new THREE.MeshLambertMaterial({ color: 0x4a4f57 })); bench.position.set(0, .45, -.9); scene.add(bench);
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(40, 14, 2), new THREE.MeshLambertMaterial({ color: 0x5a4a3a })); wall.position.set(0, 7, -152); scene.add(wall);
+  const sign = board(6, 2.4); sign.position.set(0, 6.8, -14); scene.add(sign);
+  // the gun: in your right hand in VR, bottom-right of the screen otherwise
+  const L = G.look, gun = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(.05 * L.fat, .07 * L.fat, .2), new THREE.MeshPhongMaterial({ color: L.body, shininess: 60 })); body.position.z = -.05; gun.add(body);
+  const grip = new THREE.Mesh(new THREE.BoxGeometry(.035, .1, .045), new THREE.MeshPhongMaterial({ color: '#222' })); grip.position.set(0, -.07, .02); grip.rotation.x = .3; gun.add(grip);
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(.014 * L.fat, .018 * L.fat, L.barrel, 12).rotateX(Math.PI / 2), new THREE.MeshPhongMaterial({ color: L.trim, shininess: 90 })); barrel.position.z = -.15 - L.barrel / 2; gun.add(barrel);
+  const muzzle = new THREE.Object3D(); muzzle.position.z = -.16 - L.barrel; gun.add(muzzle);
+  const glow = new THREE.Mesh(new THREE.SphereGeometry(.02 * L.fat, 8, 6), new THREE.MeshBasicMaterial({ color: G.bolt })); glow.position.z = muzzle.position.z; gun.add(glow);
+  camera.add(gun); gun.position.set(.2, -.17, -.5); gun.scale.setScalar(.6);
+  // targets: rings on posts that pop up at random lanes and distances
+  const targets = [], ringMat = () => new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+  function spawn(t) { t.lane = Math.floor(Math.random() * 4); t.d = [10, 18, 25, 35, 50, 70, 100][Math.floor(Math.random() * 7)]; if (t.d > G.range) t.d = 10 + Math.random() * (G.range - 15);
+    t.g.position.set(-9 + t.lane * 6, 0, -t.d); t.up = 0; t.hp = 3; t.dead = 0; t.g.rotation.x = 0; t.face.material.color.set(0xffffff); }
+  for (let i = 0; i < 5; i++) {
+    const g = new THREE.Group(), post = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, 1.4, 8), new THREE.MeshLambertMaterial({ color: 0x777777 })); post.position.y = .7; g.add(post);
+    const face = new THREE.Mesh(new THREE.CircleGeometry(.6, 28), ringMat()); face.position.y = 1.7; g.add(face);
+    for (const [r, c] of [[.45, 0xd03a32], [.28, 0xffffff], [.12, 0xd03a32]]) { const m = new THREE.Mesh(new THREE.RingGeometry(r - .07, r, 28), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); m.position.set(0, 1.7, .005); g.add(m); }
+    scene.add(g); const t = { g, face }; spawn(t); t.up = Math.random(); targets.push(t);
+  }
+  window.__range = { targets, aimAt: v3 => { const c = camera.getWorldPosition(new THREE.Vector3()), d = v3.clone().sub(c); yaw = Math.atan2(-d.x, -d.z); pitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); } };
+  const bolts = [], boltGeo = new THREE.CylinderGeometry(G.size * .4, G.size * .4, Math.max(.6, G.speed / 60), 6).rotateX(Math.PI / 2);
+  let cool = 0, shots = 0, hits = 0, score = 0, t0 = performance.now(), heat = 0;
+  const v = new THREE.Vector3(), q = new THREE.Quaternion();
+  function fire(from, dir) {
+    dir.x += (Math.random() - .5) * G.spread * 2; dir.y += (Math.random() - .5) * G.spread * 2; dir.normalize();
+    const m = new THREE.Mesh(boltGeo, new THREE.MeshBasicMaterial({ color: G.bolt })); m.position.copy(from); m.lookAt(from.clone().add(dir)); scene.add(m);
+    bolts.push({ m, p: from.clone(), d: dir, left: G.range + 20 }); shots++; heat = Math.min(1, heat + 1 / (G.rate * 3 + 2)); glow.scale.setScalar(2.2);
+    gun.position.z += .03 * L.fat;
+  }
+  tick = dt => {
+    // aim and fire
+    readPads();
+    const vrHand = inVR() && hands.right;
+    if (vrHand && gun.parent !== vrHand) { vrHand.add(gun); gun.position.set(0, 0, 0); gun.rotation.set(0, 0, 0); gun.scale.setScalar(1); }
+    if (!inVR() && gun.parent !== camera) { camera.add(gun); gun.position.set(.2, -.17, -.5); gun.scale.setScalar(.6); }
+    if (!inVR()) { camera.rotation.set(pitch, yaw, 0, 'YXZ'); gun.position.z += (-.5 - gun.position.z) * Math.min(1, dt * 12); }
+    else gun.position.z += (0 - gun.position.z) * Math.min(1, dt * 12);
+    glow.scale.setScalar(1 + (glow.scale.x - 1) * Math.max(0, 1 - dt * 8));
+    const trig = inVR() ? val('right', 0) > .5 : fireHeld;
+    cool -= dt; heat = Math.max(0, heat - dt * .35);
+    if (trig && cool <= 0) { cool = 1 / G.rate;
+      if (inVR()) muzzle.getWorldPosition(v); else { camera.getWorldPosition(v); }   // on screen the shot goes where the crosshair is
+      const dir = inVR() ? new THREE.Vector3(0, 0, -1).applyQuaternion(gun.getWorldQuaternion(q)) : new THREE.Vector3(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(q));
+      fire(v.clone(), dir);
+      if (inVR() && pads.right && pads.right.hapticActuators && pads.right.hapticActuators[0]) pads.right.hapticActuators[0].pulse(.4 * L.fat, 40);
+    }
+    // bolts
+    for (let i = bolts.length - 1; i >= 0; i--) {
+      const b = bolts[i], step = G.speed * dt, nx = b.p.clone().addScaledVector(b.d, step); let gone = (b.left -= step) <= 0;
+      for (const t of targets) { if (t.dead || t.up < .9) continue; const c = t.face.getWorldPosition(v);
+        const ab = nx.clone().sub(b.p), k = Math.max(0, Math.min(1, c.clone().sub(b.p).dot(ab) / ab.lengthSq())), p = b.p.clone().addScaledVector(ab, k), d = p.distanceTo(c);
+        if (d < .6 + G.size) { hits++; const ring = d < .12 ? 50 : d < .28 ? 25 : d < .45 ? 10 : 5; score += ring * G.damage; t.hp -= G.damage; t.face.material.color.set(0xffb347);
+          if (t.hp <= 0) t.dead = 1.5; gone = true; break; } }
+      b.p.copy(nx); b.m.position.copy(nx); if (gone || b.p.y < 0) { scene.remove(b.m); b.m.material.dispose(); bolts.splice(i, 1); }
+    }
+    for (const t of targets) {
+      if (t.dead > 0) { t.dead -= dt; t.g.rotation.x = Math.max(-Math.PI / 2, t.g.rotation.x - dt * 6); if (t.dead <= 0) spawn(t); }
+      else { t.up = Math.min(1, t.up + dt * 2); t.g.scale.y = t.up; if (t.hp > 0 && t.face.material.color.r < 1) t.face.material.color.lerp(new THREE.Color(1, 1, 1), dt * 3); }
+    }
+    const secs = (performance.now() - t0) / 1000, acc = shots ? Math.round(hits / shots * 100) : 0;
+    $('stats').textContent = `Score  ${score}\nShots  ${shots}   Hits ${hits}   Accuracy ${acc}%\nRate ${G.rate}/s   Range ${G.range} m   Heat ${'#'.repeat(Math.round(heat * 10)).padEnd(10, '·')}`;
+    if ((tick.n = (tick.n || 0) + 1) % 10 === 0) drawBoard(sign, [[G.maker.toUpperCase(), 34, '#ffb347'], [G.name, 64, '#fff'], [`Score ${score}   Accuracy ${acc}%`, 36, '#9ef7a8'], [`${shots} shots · ${Math.floor(secs)} s on the range`, 32, '#9aa3ad']]);
+  };
+}
+
+// =============================================================== TEST TRACK
+function drive(V) {
+  $('help').textContent = 'Screen: W/S throttle and brake, A/D steer, C swaps camera. VR: right trigger go, left trigger brake, left stick steers.';
+  const A = 70, B = 40;          // an oval of cones with a start line and four checkpoints
+  const cone = new THREE.ConeGeometry(.35, .9, 10), cm1 = new THREE.MeshLambertMaterial({ color: 0xff7a2a }), cm2 = new THREE.MeshLambertMaterial({ color: 0xffffff });
+  for (let i = 0; i < 96; i++) { const a = i / 96 * Math.PI * 2;
+    for (const [s, m] of [[1.18, cm1], [.82, cm2]]) { const c = new THREE.Mesh(cone, m); c.position.set(Math.cos(a) * A * s, .45, Math.sin(a) * B * (s === 1.18 ? 1.3 : .7)); scene.add(c); } }
+  const track = new THREE.Mesh(new THREE.RingGeometry(.82, 1.18, 96, 1), new THREE.MeshLambertMaterial({ color: 0x2a3138 })); track.scale.set(A, B * 1.3 / 1.18 * .95, 1); track.rotation.x = -Math.PI / 2; track.position.y = .03; scene.add(track);
+  const start = new THREE.Mesh(new THREE.BoxGeometry(.8, .05, B * .6), new THREE.MeshBasicMaterial({ color: 0xffffff })); start.position.set(A, .06, 0); scene.add(start);
+  const sign = board(8, 3); sign.position.set(A + 14, 5, 0); sign.rotation.y = -Math.PI / 2; scene.add(sign);
+  // the vehicle
+  const car = new THREE.Group(), paint = new THREE.MeshPhongMaterial({ color: V.colour, shininess: 70 }), dark = new THREE.MeshPhongMaterial({ color: 0x23272d });
+  const wheels = [];
+  if (V.type === 'skiff') {
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(2.2, .5, 4.6), paint); hull.position.y = .9; car.add(hull);
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(1.1, 1.6, 4).rotateX(-Math.PI / 2).rotateZ(Math.PI / 4), paint); nose.position.set(0, .9, -3.1); nose.scale.y = .45; car.add(nose);
+    for (const x of [-1.3, 1.3]) { const fin = new THREE.Mesh(new THREE.BoxGeometry(.12, .7, 1.4), dark); fin.position.set(x, 1.2, 1.6); car.add(fin); }
+    const pad = new THREE.Mesh(new THREE.CircleGeometry(1.2, 20), new THREE.MeshBasicMaterial({ color: 0x7fd8ff, transparent: true, opacity: .55 })); pad.rotation.x = Math.PI / 2; pad.position.y = .6; car.add(pad); car.userData.pad = pad;
+  } else {
+    const body = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.1, 5), paint); body.position.y = 1.45; car.add(body);
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(2.2, .9, 1.8), new THREE.MeshPhongMaterial({ color: 0x9fe4ff, transparent: true, opacity: .45 })); cab.position.set(0, 2.4, -1.2); car.add(cab);
+    for (const z of [-1.7, 0, 1.7]) for (const x of [-1.35, 1.35]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, .45, 16).rotateZ(Math.PI / 2), dark); w.position.set(x, .55, z); car.add(w); wheels.push(w); }
+  }
+  const seat = new THREE.Object3D(); seat.position.set(0, V.type === 'skiff' ? 1.1 : 1.7, V.type === 'skiff' ? .4 : -1.1); car.add(seat);
+  scene.add(car);
+  const S = { x: A, z: 8, yaw: 0, vx: 0, vz: 0, speed: 0, lap: 0, t: 0, best: null, cp: 0, chase: true };
+  addEventListener('keydown', e => { if (e.code === 'KeyC') S.chase = !S.chase; });
+  const fwd = new THREE.Vector3();
+  tick = dt => {
+    readPads();
+    const thr = inVR() ? val('right', 0) : (keys.KeyW || keys.ArrowUp ? 1 : 0), brk = inVR() ? val('left', 0) : (keys.KeyS || keys.ArrowDown ? 1 : 0);
+    const steer = inVR() ? -axis('left', 0) : ((keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0));
+    fwd.set(-Math.sin(S.yaw), 0, -Math.cos(S.yaw));
+    let sp = S.vx * fwd.x + S.vz * fwd.z;
+    sp += (thr * V.accel - brk * V.accel * (sp > 0 ? 1.6 : .6)) * dt; sp *= 1 - dt * .25; sp = Math.max(-V.top * .3, Math.min(V.top, sp));
+    S.yaw += steer * V.turn * dt * Math.min(1, Math.abs(sp) / 6) * Math.sign(sp || 1);
+    fwd.set(-Math.sin(S.yaw), 0, -Math.cos(S.yaw));
+    const k = Math.min(1, V.grip * dt);                       // low grip: the skiff keeps sliding the way it was going
+    S.vx += (fwd.x * sp - S.vx) * k; S.vz += (fwd.z * sp - S.vz) * k;
+    S.x += S.vx * dt; S.z += S.vz * dt; S.speed = Math.hypot(S.vx, S.vz);
+    car.position.set(S.x, V.type === 'skiff' ? Math.sin(performance.now() / 300) * .06 : 0, S.z); car.rotation.set(0, S.yaw, V.type === 'skiff' ? -steer * .15 * Math.min(1, S.speed / 10) : 0);
+    for (const w of wheels) w.rotation.x -= sp * dt / .55;
+    if (car.userData.pad) car.userData.pad.material.opacity = .35 + .3 * thr;
+    // laps: four checkpoints round the oval, then the start line
+    S.t += dt; const ang = (Math.atan2(S.z / B, S.x / A) + Math.PI * 2) % (Math.PI * 2), q4 = Math.floor(ang / (Math.PI / 2));
+    if (q4 === (S.cp + 1) % 4) S.cp = q4;
+    if (S.cp === 3 && q4 === 0) { S.cp = 0; S.lap++; if (S.lap > 1 && (!S.best || S.t < S.best)) S.best = S.t; S.t = 0; }
+    // cameras: in VR you sit in the seat; on screen a chase cam (C for the driver's view)
+    if (inVR()) { seat.getWorldPosition(rig.position); rig.position.y -= 1.2; rig.rotation.y = S.yaw; }
+    else if (S.chase) { const back = new THREE.Vector3(Math.sin(S.yaw) * 9, 4, Math.cos(S.yaw) * 9); camera.position.lerp(new THREE.Vector3(S.x, 0, S.z).add(back), Math.min(1, dt * 4)); camera.lookAt(S.x, 1.2, S.z); }
+    else { seat.getWorldPosition(camera.position); camera.position.y += .4; camera.rotation.set(-.05, S.yaw, 0, 'YXZ'); }
+    const kmh = Math.round(S.speed * 3.6);
+    $('stats').textContent = `${kmh} km/h\nLap ${Math.max(1, S.lap)}   This lap ${S.t.toFixed(1)} s   Best ${S.best ? S.best.toFixed(1) + ' s' : '-'}\nTop ${Math.round(V.top * 3.6)} km/h   Grip ${V.grip}`;
+    if ((tick.n = (tick.n || 0) + 1) % 10 === 0) drawBoard(sign, [[V.maker.toUpperCase(), 34, '#ffb347'], [V.name, 64, '#fff'], [`${kmh} km/h   Lap ${Math.max(1, S.lap)}`, 44, '#9ef7a8'], [`Best lap ${S.best ? S.best.toFixed(1) + ' s' : '-'}`, 36, '#9aa3ad']]);
+  };
+  rig.position.set(0, 0, 0); camera.position.set(A + 9, 4, 8);
+}
+
+let last = performance.now();
+renderer.setAnimationLoop(now => { const dt = Math.min(.05, (now - last) / 1000); last = now; tick(dt); renderer.render(scene, camera); });
+</script>
+</body>
+</html>
