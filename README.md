@@ -1,7 +1,7 @@
 # the-island-linux-and-windows-vr
 The Island VR program for Windows and Linux
-The game needs you to download the gguf from this page https://huggingface.co/ryhme246/Qwen3.5-2B-Q4_K_M-GGUF and place it in
-SpaceGame\models\llama its too big to go here but its only 808MB 
+The game needs you to download the gguf from this page https://huggingface.co/hugging-quants/Llama-3.2-1B-Instruct-Q4_K_M-GGUF and place it in
+SpaceGame\models\ its too big to go here but its only 808MB 
 
 There is a folder called ubuntu this contains everything needed to run on linux i've only tested the game on a 
 raggedy old 4GB asus laptop that was shipped with windows 8.1 but now uses tiny11 and a 2015 Toshiba Satellite AMD A4 running Ubuntu and of course a meta quest 2 and a meta quest 3S 
